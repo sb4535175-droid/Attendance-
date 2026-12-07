@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidStatus(v) {
+      return v is string && (v == '' || v == 'P' || v == 'A');
+    }
+
+    function isValidStudent(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.slNo is int && data.slNo >= 1 && data.slNo <= 100000 &&
+             data.regNo is string && data.regNo.size() >= 1 && data.regNo.size() <= 50 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.className is string && data.className.size() >= 1 && data.className.size() <= 80 &&
+             isValidStatus(data.sunday) &&
+             isValidStatus(data.monday) &&
+             isValidStatus(data.tuesday) &&
+             isValidStatus(data.wednesday) &&
+             isValidStatus(data.thursday) &&
+             isValidStatus(data.friday) &&
+             isValidStatus(data.saturday) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/students/{studentId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(studentId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(studentId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'slNo', 'regNo', 'name', 'className',
+                         'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'slNo', 'regNo', 'name', 'className',
+                         'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidStudent(incoming());
+
+      allow update: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(studentId) &&
+                       isValidStudent(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'slNo', 'regNo', 'name', 'className',
+                         'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(studentId);
+    }
+  }
+}

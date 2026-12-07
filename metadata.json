@@ -1,0 +1,6 @@
+{
+  "name": "MKU Attendance",
+  "description": "Madrasa student attendance tracker with class-wise daily registers, reports, and CSV import/export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

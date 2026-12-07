@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "StudentAttendance": {
+      "title": "StudentAttendance",
+      "description": "A student roster entry with weekly Sunday-Saturday attendance status.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "slNo": {
+          "type": "integer",
+          "description": "Student serial number in the register (1..100000)."
+        },
+        "regNo": {
+          "type": "string",
+          "description": "Registration ID (e.g., MKU/26/648)."
+        },
+        "name": {
+          "type": "string",
+          "description": "Student full name."
+        },
+        "className": {
+          "type": "string",
+          "description": "Madrasa class name."
+        },
+        "sunday": {
+          "type": "string",
+          "enum": ["", "P", "A"],
+          "description": "Attendance status for Sunday."
+        },
+        "monday": {
+          "type": "string",
+          "enum": ["", "P", "A"],
+          "description": "Attendance status for Monday."
+        },
+        "tuesday": {
+          "type": "string",
+          "enum": ["", "P", "A"],
+          "description": "Attendance status for Tuesday."
+        },
+        "wednesday": {
+          "type": "string",
+          "enum": ["", "P", "A"],
+          "description": "Attendance status for Wednesday."
+        },
+        "thursday": {
+          "type": "string",
+          "enum": ["", "P", "A"],
+          "description": "Attendance status for Thursday."
+        },
+        "friday": {
+          "type": "string",
+          "enum": ["", "P", "A"],
+          "description": "Attendance status for Friday."
+        },
+        "saturday": {
+          "type": "string",
+          "enum": ["", "P", "A"],
+          "description": "Attendance status for Saturday."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "slNo",
+        "regNo",
+        "name",
+        "className",
+        "sunday",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/students/{studentId}": {
+      "schema": {
+        "$ref": "#/entities/StudentAttendance"
+      },
+      "description": "Per-user student roster and weekly attendance records."
+    }
+  }
+}
